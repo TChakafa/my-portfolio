@@ -15,3 +15,61 @@ const countObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if
 const modal=document.querySelector('.pdf-modal'),frame=modal.querySelector('iframe'),title=modal.querySelector('strong');document.querySelectorAll('.cert-actions button').forEach(btn=>btn.onclick=()=>{title.textContent=btn.dataset.title;frame.src=btn.dataset.pdf;modal.showModal()});modal.querySelector('button').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};modal.onclose=()=>frame.src='';
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&matchMedia('(pointer:fine)').matches){const glow=document.querySelector('.cursor-glow');addEventListener('pointermove',e=>{glow.style.left=`${e.clientX}px`;glow.style.top=`${e.clientY}px`});const card=document.querySelector('.tilt');card.onpointermove=e=>{const b=card.getBoundingClientRect(),x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;card.style.transform=`perspective(900px) rotateY(${x*7}deg) rotateX(${y*-7}deg)`};card.onpointerleave=()=>card.style.transform=''}
 document.querySelector('#year').textContent=new Date().getFullYear();
+
+// Keep shared links on the portfolio, even when previewing a local file.
+const portfolioUrl = location.protocol === 'file:'
+  ? document.querySelector('link[rel="canonical"]').href
+  : location.origin + location.pathname;
+
+document.querySelectorAll('.project-card').forEach(card => {
+  const name = card.querySelector('h3').textContent;
+  let links = card.querySelector('.project-links');
+  if (!links) {
+    links = document.createElement('div');
+    links.className = 'project-links';
+    card.querySelector('.project-copy').append(links);
+  }
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'project-share';
+  button.textContent = 'Share';
+  button.setAttribute('aria-label', 'Share ' + name);
+  const status = document.createElement('span');
+  status.setAttribute('role', 'status');
+  links.append(button, status);
+  let timer;
+  button.onclick = async () => {
+    const url = portfolioUrl + '#' + card.id;
+    if (navigator.share) {
+      try {
+        await navigator.share({title: name + ' | Tynos Chakafa', url});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      clearTimeout(timer);
+      status.textContent = 'Link copied';
+      timer = setTimeout(() => status.textContent = '', 2500);
+    } catch {
+      window.prompt('Copy this project link', url);
+    }
+  };
+});
+
+function showSharedProject() {
+  const card = document.querySelector('.project-card:target');
+  if (!card) return;
+  if (card.classList.contains('hidden')) document.querySelector('.filter[data-filter="all"]').click();
+  card.classList.add('visible');
+  card.focus({preventScroll:true});
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (!card.matches(':target')) return;
+    const offset = header.getBoundingClientRect().bottom + 20;
+    window.scrollBy({top: card.getBoundingClientRect().top - offset, behavior: 'instant'});
+  }));
+}
+window.addEventListener('load', showSharedProject);
+window.addEventListener('hashchange', showSharedProject);

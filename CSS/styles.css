@@ -30,3 +30,21 @@
 @media(max-width:700px){.shot-frame,.px-panel{width:90%;transform:none}.px-row{grid-template-columns:1fr 1fr}.px-row .px-stat:last-child{display:none}}
 .project-card:not(.featured) .shot-frame{width:76%;margin-top:22px}
 .riskx-name{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);color:#fff;font-size:1.6rem;letter-spacing:-.04em}
+
+.project-card { scroll-margin-top: 105px }
+.project-card:target { outline: 3px solid #218568; outline-offset: 4px }
+.project-links { align-items: center; row-gap: 8px }
+.project-share {
+  background: transparent;
+  color: inherit;
+  font: 700 .8rem var(--sans);
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  padding: .65rem 1.1rem;
+  cursor: pointer;
+}
+.project-share:hover, .project-share:focus-visible { background: var(--lime); color: var(--ink) }
+.project-links [role=status] { font: .75rem var(--mono) }
+.project-links [role=status]:empty { display: none }
+html:has(.project-card:target) { scroll-behavior: auto }
+.js .project-card.reveal:target { opacity: 1; transform: none; transition: none; scroll-margin-top: 115px }
