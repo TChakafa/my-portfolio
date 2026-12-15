@@ -48,3 +48,15 @@
 .project-links [role=status]:empty { display: none }
 html:has(.project-card:target) { scroll-behavior: auto }
 .js .project-card.reveal:target { opacity: 1; transform: none; transition: none; scroll-margin-top: 115px }
+
+.v-climate { background: #092d32 }
+.climate-map {
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(#092d3280 2px, transparent 2px) center / 18px 18px,
+    linear-gradient(90deg, #092d3280 2px, transparent 2px) center / 18px 18px,
+    radial-gradient(ellipse at 67% 35%, #f45b39 4%, #ffb542 12%, #d9eb68 19%, #27ba96 30%, transparent 48%),
+    radial-gradient(ellipse at 20% 88%, #ffa749, #bde86c 15%, #139b89 31%, transparent 54%),
+    #115865;
+}
